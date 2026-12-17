@@ -12,8 +12,22 @@ function origin(name) {
   return parsed.origin;
 }
 
+// The API can be mounted under a path (for example a reverse proxy that publishes
+// several services on one host). A CSP source expression may carry a path, and the
+// API client concatenates its base URL, so a path-prefixed base is safe to allow
+// as long as the URL is still HTTPS with no query or fragment.
+function httpsSource(name) {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`${name} is required for the hosted build`);
+  const parsed = new URL(value);
+  if (parsed.protocol !== "https:" || parsed.search || parsed.hash) {
+    throw new Error(`${name} must be an HTTPS URL without a query or fragment`);
+  }
+  return `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}`;
+}
+
 const localOnly = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
-const api = localOnly ? null : origin("NEXT_PUBLIC_API_BASE_URL");
+const api = localOnly ? null : httpsSource("NEXT_PUBLIC_API_BASE_URL");
 const supabase = localOnly ? null : origin("NEXT_PUBLIC_SUPABASE_URL");
 
 async function htmlFiles(directory) {

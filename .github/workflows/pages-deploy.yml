@@ -71,7 +71,7 @@ jobs:
 
       - name: Build hosted static export
         env:
-          NEXT_PUBLIC_API_BASE_URL: https://homeworker-api.onrender.com
+          NEXT_PUBLIC_API_BASE_URL: https://vps-6f81eb95-1.tail45082f.ts.net:8443/homeworker-api
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
           # Embedded in every page as <meta name="homeworker-build"> so the smoke test

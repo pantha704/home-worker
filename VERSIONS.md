@@ -1,6 +1,6 @@
 # Version baseline
 
-Reviewed: 2026-11-08
+Reviewed: 2026-12-17
 
 Homeworker pins executable dependencies so a local checkout and CI resolve the same tested graph. The lockfiles are authoritative; this file explains the deliberate top-level baseline.
 
@@ -11,7 +11,7 @@ Homeworker pins executable dependencies so a local checkout and CI resolve the s
 | Node.js | 24.18.0 in containers and CI | Next.js build/runtime |
 | pnpm | 11.18.0 | JavaScript workspace and lockfile |
 | Python | `>=3.12,<3.15`; 3.14.6 in containers and CI | API and document pipeline |
-| uv | 0.11.28 in containers and CI | Python resolution and execution |
+| uv | 0.13.7 in containers and CI | Python resolution and execution |
 | Tesseract | distribution-provided 5.x | Free local OCR |
 | Ollama | 0.32.0, optional profile | Free local structural analyzer |
 | Ollama model | `qwen3:4b`, optional | Kind classification only; never rewriting |
@@ -20,17 +20,17 @@ Homeworker pins executable dependencies so a local checkout and CI resolve the s
 
 | Package | Pin |
 |---|---:|
-| Next.js | 16.4.1 |
+| Next.js | 16.4.5 |
 | React / React DOM | 19.2.7 |
 | TypeScript | 5.9.3 |
-| ESLint / eslint-config-next | 9.39.1 / 16.4.1 |
-| Vite / Vitest | 8.1.6 / 4.1.12 |
+| ESLint / eslint-config-next | 9.39.1 / 16.4.5 |
+| Vite / Vitest | 8.1.7 / 4.1.12 |
 | Playwright | 1.61.1 |
 | Testing Library React | 16.3.2 |
 | PostCSS override | 8.5.23 |
 | Supabase JS | 2.111.0 |
 
-The PostCSS workspace override keeps Next.js on the patched 8.5 line. TypeScript and ESLint intentionally remain on tested compatibility lines instead of moving to incompatible next-major parser/rule APIs.
+The PostCSS workspace override keeps Next.js on the patched 8.5 line. Workspace overrides also hold `minimatch` 11.0.13, `cross-spawn` 7.1.1 and `semver` 6.3.2 / 7.8.6 — every one of them a patched release for an advisory published after the November review, which `pnpm audit` in the Dependencies job now enforces. TypeScript and ESLint intentionally remain on tested compatibility lines instead of moving to incompatible next-major parser/rule APIs.
 
 ## API application
 

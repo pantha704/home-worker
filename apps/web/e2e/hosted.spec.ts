@@ -12,7 +12,7 @@ import path from "node:path";
 
 const HOSTED_E2E = process.env.HOSTED_E2E === "1";
 const BASE_URL = (process.env.HOSTED_BASE_URL ?? "https://homeworker-43k.pages.dev").replace(/\/+$/, "");
-const API_URL = (process.env.HOSTED_API_URL ?? "https://homeworker-api.onrender.com").replace(/\/+$/, "");
+const API_URL = (process.env.HOSTED_API_URL ?? "https://vps-6f81eb95-1.tail45082f.ts.net:8443/homeworker-api").replace(/\/+$/, "");
 // supabase-js derives this key from the project URL; the hosted project is
 // lsbnoltwcwwzgszuuxfh. Keep the literal so a typo in another env var cannot
 // silently seed a key the browser never reads.

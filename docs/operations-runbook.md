@@ -30,11 +30,27 @@ Validate readiness, several revisions, source/export digests, exact A4 output, a
 
 ## Free hosted profile
 
-The hosted source of truth is Supabase PostgreSQL and private Storage. Cloudflare is static, and Render's filesystem is disposable.
+The hosted source of truth is Supabase PostgreSQL and private Storage. Cloudflare is static, and the API container's filesystem is disposable.
+
+### Where the API runs (since 2026-12-17)
+
+The API is a Docker container (`homeworker-api:local`) on the VPS, bound to `127.0.0.1:8787`, published at
+`https://vps-6f81eb95-1.tail45082f.ts.net:8443/homeworker-api` through a Tailscale Funnel path mount.
+Its environment lives in `~/.homeworker/api.env` (0600). State: `~/.homeworker/api-deployed-sha`, log: `~/.homeworker/deploy.log`.
+
+- **Deploy**: `homeworker-api-deploy.timer` runs `~/.homeworker/deploy_api.sh` every 5 minutes. It fetches `origin/main`
+  into the clean worktree `/home/ubuntu/homeworker-api-src`; if `services/api/`, the API Dockerfile or `assets/fonts/`
+  changed it rebuilds, restarts the container, requires `/ready` to report `ready` locally and publicly, and rolls
+  back to `homeworker-api:local-previous` if readiness fails. `systemctl --user start homeworker-api-deploy.service`
+  runs it immediately.
+- **Why not Render Free**: its 750 free instance-hours are shared per workspace per calendar month across every free
+  service. A 60-second `/health` probe kept the service from spinning down after 15 idle minutes and consumed the
+  whole pool; Render suspended all four free services in this workspace on 2026-12-16 until the January reset.
+  Never run a probe that defeats spin-down on a free host. The watchdog timer is disabled for that reason.
 
 Daily checks:
 
-- Render `/health` and `/ready`, restart/cold-start failures, queue age, final job failures, and memory/CPU.
+- API `/health` and `/ready` (via the public URL), container restarts, queue age, final job failures, and memory/CPU.
 - Supabase database/storage usage, paused-project state, Auth email delivery, connection failures, and backup status available to the current plan.
 - Cloudflare build/deployment status and the exact `_headers` policy.
 - Upload/project/storage/rate rejections; these are expected guardrails, not reasons to enable billing automatically.
@@ -51,8 +67,8 @@ Weekly checks:
 | Signal | Meaning | First response |
 |---|---|---|
 | Web unavailable | Cloudflare/static build issue | Inspect deployment and build variables; do not put secrets in browser config |
-| API live, not ready | PostgreSQL or private Storage unavailable/misconfigured | Pause invites; verify Supabase/Render secrets and migration |
-| Processing remains queued | Render asleep/restarting or lease/worker issue | Wake API, inspect metadata-only job state, verify one worker is enabled |
+| API live, not ready | PostgreSQL or private Storage unavailable/misconfigured | Pause invites; verify Supabase values in `~/.homeworker/api.env` and the migration |
+| Processing remains queued | API container restarting or lease/worker issue | Check `docker logs homeworker-api`, inspect metadata-only job state, verify one worker is enabled |
 | Upload gets `429`/quota error | Intentional free-tier boundary | Wait/delete old projects/reduce invites; do not auto-upgrade |
 | Export integrity failure | Cached object differs from immutable metadata | Disable affected download, preserve digests, regenerate from revision |
 | Cross-user access succeeds | Critical tenant isolation incident | Disable public API immediately, preserve metadata logs, rotate sessions/secrets |
