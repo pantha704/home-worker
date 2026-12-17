@@ -23,7 +23,8 @@ function httpsSource(name) {
   if (parsed.protocol !== "https:" || parsed.search || parsed.hash) {
     throw new Error(`${name} must be an HTTPS URL without a query or fragment`);
   }
-  return `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}`;
+  const pathname = `${parsed.pathname.replace(/\/+$/, "")}/`;
+  return pathname === "/" ? parsed.origin : `${parsed.origin}${pathname}`;
 }
 
 const localOnly = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
