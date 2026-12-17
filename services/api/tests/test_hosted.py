@@ -387,3 +387,33 @@ def test_cors_preflight_allows_every_header_the_browser_sends(tmp_path) -> None:
         ).status_code
         != 403
     )
+
+
+def test_cors_preflight_grants_private_network_access_when_asked(tmp_path) -> None:
+    """A tailnet device resolves the ts.net API name to 100.64.0.0/10, so Chromium
+    asks for private-network access on the preflight; without this header the
+    browser blocks the request from an allowed origin."""
+    settings = hosted_settings(tmp_path)
+    with TestClient(create_app(settings, token_verifier=StaticTokenVerifier())) as client:
+        asked = client.options(
+            "/v1/projects",
+            headers={
+                "Origin": SITE_ORIGIN,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization",
+                "Access-Control-Request-Private-Network": "true",
+            },
+        )
+        plain = client.options(
+            "/v1/projects",
+            headers={
+                "Origin": SITE_ORIGIN,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization",
+            },
+        )
+
+    assert asked.status_code == 200
+    assert asked.headers["access-control-allow-origin"] == SITE_ORIGIN
+    assert asked.headers["access-control-allow-private-network"] == "true"
+    assert "access-control-allow-private-network" not in plain.headers

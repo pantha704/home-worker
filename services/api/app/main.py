@@ -268,6 +268,12 @@ def create_app(
         CORSMiddleware,
         allow_origins=list(config.cors_origins),
         allow_credentials=False,
+        # Tailscale publishes the API under a ts.net name, which resolves to
+        # 100.64.0.0/10 on a device on the same tailnet. Chromium then treats the
+        # request as public -> local and asks for private-network access on the
+        # preflight. This only answers that question; the origin allow-list above
+        # still decides whether the preflight is accepted at all.
+        allow_private_network=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=[
             "Accept",
@@ -286,6 +292,7 @@ def create_app(
             "X-Storage-Cleanup",
         ],
     )
+
     application.add_exception_handler(InkError, ink_error_handler)  # type: ignore[arg-type]
     application.add_exception_handler(HTTPException, http_error_handler)  # type: ignore[arg-type]
     from fastapi.exceptions import RequestValidationError
