@@ -116,7 +116,7 @@ jobs:
 
       - name: Warm the free-tier API
         env:
-          HOSTED_API_URL: ${{ vars.HOSTED_API_URL || 'https://homeworker-api.onrender.com' }}
+          HOSTED_API_URL: ${{ vars.HOSTED_API_URL || 'https://vps-6f81eb95-1.tail45082f.ts.net:8443/homeworker-api' }}
         run: |
           set -euo pipefail
           curl --silent --show-error --fail --retry 6 --retry-all-errors --retry-delay 5 \
@@ -126,7 +126,7 @@ jobs:
         working-directory: apps/web
         env:
           HOSTED_E2E: "1"
-          HOSTED_API_URL: ${{ vars.HOSTED_API_URL || 'https://homeworker-api.onrender.com' }}
+          HOSTED_API_URL: ${{ vars.HOSTED_API_URL || 'https://vps-6f81eb95-1.tail45082f.ts.net:8443/homeworker-api' }}
           HOSTED_BASE_URL: ${{ vars.HOSTED_BASE_URL || 'https://homeworker-43k.pages.dev' }}
         run: pnpm exec playwright test e2e/hosted.spec.ts --project=chromium
 
